@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Belote</title>
+<title>Belote entre potes !</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2b1a10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Belote">
+<meta name="apple-mobile-web-app-title" content="Belote potes">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 
@@ -51,6 +51,7 @@ button{font:inherit;color:inherit}
 .btns output{font:400 26px/1 "Lilita One",sans-serif;min-width:3.2em;text-align:center;text-shadow:0 2px 0 #0005}
 .btn{min-height:44px;min-width:44px;padding:4px 14px;border-radius:12px;border:2px solid #ffffffaa;background:linear-gradient(#fffefb,#e9e3d6);color:#2b1a10;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #0006;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn.go{background:linear-gradient(#ffd866,#f0b428)}
+.btn[hidden],.tbtn[hidden]{display:none}
 .btn.st{font-size:24px;line-height:1;padding:0}
 .btn.co{color:#c8102e}
 .btn:disabled{opacity:.5;cursor:default}
@@ -96,7 +97,7 @@ button{font:inherit;color:inherit}
 #f3{left:calc(var(--bw)*.6);top:46%;transform:rotate(90deg)}
 #f1{left:calc(100% - var(--bw)*.6);top:46%;transform:rotate(-90deg)}
 .back{border-radius:5px;border:2px solid #fff;background:radial-gradient(circle,#f2d49a 0 10%,transparent 11%),repeating-linear-gradient(45deg,transparent 0 4px,#f2d49a50 4px 5px),repeating-linear-gradient(-45deg,transparent 0 4px,#f2d49a50 4px 5px),linear-gradient(#a2432a,#76281a);box-shadow:inset 0 0 0 2px #c58b48,0 1px 3px #0008}
-.fly{position:fixed;left:calc(var(--bw)*-.5);top:calc(var(--bw)*-.7);width:var(--bw);height:calc(var(--bw)*1.4);z-index:60;pointer-events:none}
+.fly{position:fixed;left:calc(var(--bw)*-.5);top:calc(var(--bw)*-.7);width:var(--bw);height:calc(var(--bw)*1.4);z-index:20;pointer-events:none}
 /* main */
 #hand{position:absolute;left:0;right:0;bottom:0;height:var(--hh);z-index:6;--cw:var(--hw)}
 #hand .card{position:absolute;bottom:calc(var(--hw)*1.4*-.22);transform:translateY(var(--y)) rotate(var(--r));transform-origin:50% 100%;transition:transform .15s,filter .15s;box-shadow:-3px 0 8px #0005}
@@ -132,7 +133,8 @@ button{font:inherit;color:inherit}
 .drawer{width:min(400px,92vw);height:100%;overflow:auto;background:linear-gradient(#1d6e6c,#0e4846);border-right:4px solid #6b4325;padding:14px 16px 30px;box-shadow:10px 0 30px #0008}
 .drawer h2{font:400 22px/1.1 "Lilita One",sans-serif;margin:18px 0 8px;color:var(--sun)}
 .dh{display:flex;justify-content:space-between;align-items:center}
-.dh h2{margin:0;font-size:28px;color:#fff}
+.dh h2{margin:0;font-size:24px;color:#fff}
+.copy{margin-top:10px;font-weight:800}
 .opts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center}
 .opts .full{grid-column:1/-1}
 select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;padding:0 10px;background:#0b3d3c;color:#fff;border:1px solid #7ad8d3;width:100%}
@@ -230,7 +232,7 @@ select:disabled{opacity:.55}
   <div id="hand"></div>
 </div>
 <div id="panel" hidden><div class="drawer" role="dialog" aria-modal="true" aria-label="Menu">
-  <div class="dh"><h2>Belote</h2><button class="btn" id="closeP">Fermer</button></div>
+  <div class="dh"><h2>Belote entre potes !</h2><button class="btn" id="closeP">Fermer</button></div>
   <button class="btn go full" id="netBtn" style="width:100%;margin-top:14px">Jouer avec des amis</button>
   <h2>Ma photo</h2>
   <div class="phrow"><div class="av" id="phPrev"></div><div class="phb"><button class="btn" id="phBtn">Choisir une photo</button><button class="btn" id="phDel" hidden>Retirer</button></div></div>
@@ -249,7 +251,7 @@ select:disabled{opacity:.55}
     <button class="btn go full" id="new">Nouvelle partie</button>
   </div>
   <h2>Donnes</h2><div id="hist"></div>
-  <p class="note" id="ver">Version 14 du 17/12/2026</p>
+  <p class="note" id="ver">Version 15 du 17/12/2026</p>
   <h2>Règles appliquées</h2>
   <details><summary>Belote classique</summary><ul>
     <li>5 cartes chacun et une retourne. 1er tour : prendre à la couleur retournée. 2e tour : choisir une autre couleur.</li>
@@ -269,6 +271,7 @@ select:disabled{opacity:.55}
     <li>Belote-rebelote (roi et dame d'atout) : 20, toujours acquise.</li>
   </ul></details>
   <p class="note">Cartes : dessins de Chris Aguilar (Vectorized Playing Cards), repris du paquet libre playing-cards-standard-deck, licence LGPL 3.0 (voir cards/LICENSE.txt). Lettres V, D, R et variante 4 couleurs ajoutées pour ce jeu.</p>
+  <p class="note copy">© 2026 Nico Vernay – Tous droits réservés.</p>
 </div></div>
 <div class="ov" id="ov" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
 <div class="ov" id="net" hidden><div class="box" id="netbox" role="dialog" aria-modal="true" aria-label="Jouer avec des amis"></div></div>
@@ -1135,7 +1138,7 @@ $('netbox').addEventListener('click',e=>{
   else if(id==='nback'){$('net').hidden=true;if(NET)NET.peek=false}
   else if(b.dataset.mv)moveSeat(+b.dataset.mv);
   else if(id==='ncopy'){navigator.clipboard?.writeText(link(NET.code)).then(()=>{b.textContent='Lien copié ✓'},()=>{b.textContent=NET.code})}
-  else if(id==='nshare'){const l=link(NET.code);if(navigator.share)navigator.share({title:'Belote',text:'Viens jouer à la belote avec moi ! Code de la table : '+NET.code,url:l}).catch(()=>{});else navigator.clipboard?.writeText(l).then(()=>{b.textContent='Lien copié ✓'})}
+  else if(id==='nshare'){const l=link(NET.code);if(navigator.share)navigator.share({title:'Belote entre potes !',text:'Viens jouer à Belote entre potes ! Code de la table : '+NET.code,url:l}).catch(()=>{});else navigator.clipboard?.writeText(l).then(()=>{b.textContent='Lien copié ✓'})}
 });
 $('netbox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ncode')join(e.target.value)});
 $('netBtn').addEventListener('click',()=>{panel.hidden=true;if(NET)NET.peek=true;netUI()});

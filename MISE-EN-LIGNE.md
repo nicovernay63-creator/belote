@@ -1,4 +1,4 @@
-# Belote : installer le jeu sur votre téléphone
+# Belote entre potes ! : installer le jeu sur votre téléphone
 
 Ce dossier contient le jeu en version installable : une icône sur l'écran d'accueil, un affichage plein écran, et le jeu fonctionne hors connexion. Il doit d'abord être mis en ligne une fois. GitHub Pages fait ça gratuitement.
 
@@ -15,7 +15,7 @@ Ce dossier contient le jeu en version installable : une icône sur l'écran d'ac
 - **iPhone (Safari)** : ouvrez l'adresse, touchez le bouton Partager (le carré avec une flèche), puis **Sur l'écran d'accueil**.
 - **Android (Chrome)** : ouvrez l'adresse, touchez le menu ⋮, puis **Installer l'application** ou **Ajouter à l'écran d'accueil**.
 
-L'icône « Belote » apparaît sur l'écran d'accueil. Après une première ouverture avec une connexion, le jeu marche aussi en mode avion.
+L'icône « Belote potes » apparaît sur l'écran d'accueil. Après une première ouverture avec une connexion, le jeu marche aussi en mode avion.
 
 ## 3. Jouer avec des amis
 
@@ -34,3 +34,6 @@ Vos amis n'ont besoin ni de compte ni d'appli : il leur suffit d'ouvrir le lien.
 ## Mettre à jour le jeu
 
 Remplacez les fichiers sur GitHub par ceux de la nouvelle version. Les téléphones la récupèrent la fois suivante où ils ouvrent le jeu avec une connexion. Il faut parfois l'ouvrir deux fois.
+
+
+© 2026 Nico Vernay – Tous droits réservés. Cartes : dessins de Chris Aguilar (licence LGPL 3.0, voir cards/LICENSE.txt).
