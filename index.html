@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Libre+Baskerville:wght@700&family=Nunito+Sans:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--top:8px;--ink:#fff;--sun:#f4c542;--card:#fffefb;--cS:#141414;--cH:#d0021b;--cD:#d0021b;--cC:#141414;--av:clamp(42px,9vh,66px);--hw:clamp(60px,min(19vw,26vh),128px);--tw:clamp(48px,min(21vw,21vh),132px);--bw:clamp(30px,6vh,46px);--hh:calc(var(--hw)*1.4*.78)}
+:root{color-scheme:dark;--top:8px;--ink:#fff;--sun:#f4c542;--card:#fffefb;--cS:#141414;--cH:#d0021b;--cD:#d0021b;--cC:#141414;--av:clamp(42px,9vh,66px);--hw:clamp(60px,min(19vw,26vh),128px);--tw:clamp(52px,min(23vw,24vh),140px);--bw:clamp(30px,6vh,46px);--hh:calc(var(--hw)*1.4*.78)}
 body.four{--cD:#1259c3;--cC:#167a32}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
@@ -68,10 +68,12 @@ button{font:inherit;color:inherit}
 .on .av{border-color:var(--sun);box-shadow:0 0 0 5px #f4c54277,0 4px 10px #0007}
 .chip{position:absolute;right:-6px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#fff;color:#2b1a10;border:2px solid #6fd1cc;display:grid;place-items:center;font:900 12px/1 "Nunito Sans",sans-serif}
 .chip.one{right:auto;left:-8px;bottom:auto;top:-6px;width:26px;height:26px;background:var(--sun);border-color:#fff;color:#2b1a10;font-size:15px;box-shadow:0 2px 5px #0007}
-.atag{display:inline-block;margin-top:3px;background:#fffefb;color:#1d6e6c;border-radius:8px;padding:1px 8px;font:900 12px/1.4 "Nunito Sans",sans-serif;white-space:nowrap;box-shadow:0 2px 4px #0005}
+.atag{display:inline-block;margin-top:3px;background:#fffefb;color:#1d6e6c;border-radius:8px;padding:2px 10px;font:900 14px/1.35 "Nunito Sans",sans-serif;white-space:nowrap;box-shadow:0 2px 6px #0007;border:2px solid #f4c542}
 .atag.ok{background:var(--sun);color:#2b1a10}
 .atag.no{text-decoration:line-through;opacity:.7}
-.p0 .atag{margin:0 0 0 6px}.p2 .atag{margin:3px 0 0 8px}
+.tags{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:3px}.tags .atag{margin:0}
+.p2 .tags{align-items:flex-start;margin-left:8px}
+.p0 .tags{position:absolute;left:14px;bottom:calc(100% + 3px);flex-direction:row;margin:0}
 .pl{display:flex;flex-direction:column;align-items:center;margin-top:-8px;position:relative;z-index:1}
 .p2 .pl,.p0 .pl{margin:0 0 0 -12px;align-items:flex-start}
 .p0 .pl{flex-direction:row;align-items:center}.p0 .badge{border-radius:0 9px 9px 0;margin:0 0 0 -2px;padding:3px 8px}
@@ -173,13 +175,26 @@ details li{font-size:14px;opacity:.92}
 .seats small{opacity:.6}
 .box .btn.mini{width:auto;margin:0;min-height:36px;min-width:40px;padding:0 8px}
 .box .btns .btn{width:auto;flex:1}
+#banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:45;pointer-events:none;text-align:center;background:linear-gradient(#ffd866,#f0b428);color:#7d1518;border:4px solid #fff;border-radius:20px;padding:8px 26px 6px;box-shadow:0 10px 30px #0009}
+#banner[hidden]{display:none}
+#banner b{display:block;white-space:nowrap;font:400 clamp(34px,8vh,56px)/1 "Lilita One",sans-serif;text-shadow:0 2px 0 #fff8}
+#banner small{display:block;font-weight:900;font-size:15px;color:#2b1a10}
+#banner.go{animation:ban 1.9s ease-out forwards}
+#banner.ann.go{animation:ban 3.4s ease-out forwards}
+#banner.ann{padding:8px 16px 10px;max-width:94vw}
+#banner .an{margin-top:6px}
+#banner .an span{display:block;font-weight:900;font-size:14px;color:#2b1a10}
+.minis{display:flex;justify-content:center;margin-top:3px}
+.card.mini{--cw:clamp(34px,9vw,50px);box-shadow:-2px 0 4px #0004}
+.card.mini+.card.mini{margin-left:calc(var(--cw)*-.35)}
+@keyframes ban{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 #netnote{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:50;background:#2b1a10e6;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;font-size:14px;max-width:90vw;text-align:center}
 #netnote[hidden]{display:none}
 select:disabled{opacity:.55}
 @media(max-height:500px){.btn{min-height:38px;min-width:40px}.cur{font-size:13px}.btns output{font-size:22px}}
 @media(max-width:560px){:root{--top:62px}#msg{left:auto;right:12px;transform:none;max-width:calc(100% - 175px)}.plate{font-size:14px;padding:2px 8px}.p2 .plate,.p0 .plate{padding-left:14px}#ct{max-width:52vw}}
 @media(orientation:portrait){
-:root{--hw:clamp(60px,min(25vw,15vh),130px);--hh:calc(var(--hw)*1.4 + 14px);--tw:clamp(56px,min(26vw,15vh),130px)}
+:root{--hw:clamp(60px,min(25vw,15vh),130px);--hh:calc(var(--hw)*1.4 + 14px);--tw:clamp(60px,min(29vw,16.5vh),140px)}
 #frame,#mid{left:clamp(78px,19%,300px);right:clamp(78px,19%,300px)}
 #hand .card{bottom:calc(6px + env(safe-area-inset-bottom))}
 #hand{--arc:.6}
@@ -234,7 +249,7 @@ select:disabled{opacity:.55}
     <button class="btn go full" id="new">Nouvelle partie</button>
   </div>
   <h2>Donnes</h2><div id="hist"></div>
-  <p class="note" id="ver">Version 12 du 17/12/2026</p>
+  <p class="note" id="ver">Version 14 du 17/12/2026</p>
   <h2>Règles appliquées</h2>
   <details><summary>Belote classique</summary><ul>
     <li>5 cartes chacun et une retourne. 1er tour : prendre à la couleur retournée. 2e tour : choisir une autre couleur.</li>
@@ -258,6 +273,7 @@ select:disabled{opacity:.55}
 <div class="ov" id="ov" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
 <div class="ov" id="net" hidden><div class="box" id="netbox" role="dialog" aria-modal="true" aria-label="Jouer avec des amis"></div></div>
 <div id="netnote" role="status" hidden></div>
+<div id="banner" role="status" hidden></div>
 <script>
 {
 const SU=['S','H','C','D'],SY={S:'♠\uFE0E',H:'♥\uFE0E',D:'♦\uFE0E',C:'♣\uFE0E'},SN={S:'Pique',H:'Cœur',D:'Carreau',C:'Trèfle'};
@@ -301,8 +317,8 @@ function sortHand(){
 /* annonces */
 function findAnn(h){
   const r=[];
-  for(const x of['J','9','A','10','K','Q'])if(SU.every(s=>h.includes(x+s)))r.push({n:'Carré '+CAR[x],v:x==='J'?200:x==='9'?150:100,k:20+RK.indexOf(x)});
-  for(const s of SU){let run=0;for(let i=0;i<=8;i++){if(i<8&&h.includes(RK[i]+s))run++;else{if(run>=3)r.push({n:run>=5?'Cent':run===4?'Cinquante':'Tierce',v:run>=5?100:run===4?50:20,k:i-1,s});run=0}}}
+  for(const x of['J','9','A','10','K','Q'])if(SU.every(s=>h.includes(x+s)))r.push({n:'Carré '+CAR[x],v:x==='J'?200:x==='9'?150:100,k:20+RK.indexOf(x),c:SU.map(s=>x+s)});
+  for(const s of SU){let run=0;for(let i=0;i<=8;i++){if(i<8&&h.includes(RK[i]+s))run++;else{if(run>=3)r.push({n:run>=5?'Cent':run===4?'Cinquante':'Tierce',v:run>=5?100:run===4?50:20,k:i-1,s,c:RK.slice(i-run,i).map(x=>x+s)});run=0}}}
   return r;
 }
 const cmpAnn=(a,b)=>a.v-b.v||a.k-b.k||(a.s===S.trump)-(b.s===S.trump);
@@ -311,7 +327,7 @@ function resolveAnn(){
   for(let k=0;k<4;k++){const p=(S.first+k)%4;for(const a of S.ann[p])if(!best||cmpAnn(a,best)>0){best=a;bp=p}}
   if(!best)return;
   const t=bp%2,list=S.ann[t].concat(S.ann[t+2]);
-  S.annKept={t,v:list.reduce((x,a)=>x+a.v,0),n:list.map(a=>a.n).join(', ')};
+  S.annKept={t,v:list.reduce((x,a)=>x+a.v,0),n:list.map(a=>a.n).join(', '),show:[t,t+2].flatMap(q=>S.ann[q].map(a=>({p:q,n:a.n,c:a.c||[]})))};
 }
 
 /* prise */
@@ -538,7 +554,7 @@ function makePhoto(file){return new Promise((ok,ko)=>{const r=new FileReader();r
 const avatar=p=>{const x=PL&&PL[p],ph=p===0?myPhoto():x&&okPhoto(x.ph)?x.ph:'';if(ph)return `<img class="ph" src="${ph}" alt="">`;if(x&&x.h)return `<svg viewBox="0 0 64 64" aria-hidden="true"><g clip-path="url(#avc)"><rect width="64" height="64" fill="${HCOL[x.av]}"/><text x="32" y="43" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="32" fill="#fff">${esc((x.n||'?')[0].toUpperCase())}</text></g></svg>`;return `<svg viewBox="0 0 64 64" aria-hidden="true"><g clip-path="url(#avc)">${AV[x?x.av:p]}</g></svg>`};
 
 /* sons (synthétisés) */
-let AC=null,prevMy=false,prevPh='';
+let AC=null,prevMy=false,prevPh='',prevBel=0,bannerT=null,prevAk='';
 function ac(){
   if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}
   if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});
@@ -561,7 +577,7 @@ function snd(kind,when=0){
     s.connect(f);n.connect(g);g.connect(out);s.start(t);
     return;
   }
-  const notes={turn:[[587,.32]],bid:[[494,.26]],win:[[392,.22],[523,.22],[659,.5]],lose:[[440,.3],[349,.5]]}[kind];
+  const notes={turn:[[587,.32]],bid:[[494,.26]],win:[[392,.22],[523,.22],[659,.5]],lose:[[440,.3],[349,.5]],bel:[[523,.14],[659,.14],[784,.4]]}[kind];
   if(!notes)return;
   let tt=t;
   const tone=(fr,pk,d)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=fr;g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(pk,tt+.008);g.gain.exponentialRampToValueAtTime(.0001,tt+d);o.connect(g);g.connect(out);o.start(tt);o.stop(tt+d+.03)};
@@ -603,10 +619,11 @@ function seatHTML(p){
   el.classList.toggle('on',act);
   const chip=(S.dealer===p?'<span class="chip" title="Donneur">D</span>':'')+(ph!=='deal'&&ph!=='lobby'&&(S.dealer+1)%4===p?'<span class="chip one" title="Premier à parler et à jouer">1</span>':'');
   const as=S.annSay&&S.annSay[p]&&(ph==='play'||ph==='collect')?S.annSay[p]:'';
+  const btag=S.bel===p&&S.belN>0&&(ph==='play'||ph==='collect')?`<span class="atag ok" title="Belote et rebelote : 20 points">${S.belN===1?'Belote':'✓ Belote · Rebelote · 20'}</span>`:'';
   const atag=as?`<span class="atag${S.annKept?(S.annKept.t===p%2?' ok':' no'):''}" title="${S.annKept?(S.annKept.t===p%2?'Annonce comptée':'Annonce battue'):'Annonce'}">${S.annKept&&S.annKept.t===p%2?'✓ ':''}${as}</span>`:'';
   const badge=S.taker===p&&S.trump&&ph!=='deal'?`<span class="badge">${S.rule.mode==='coinche'&&S.cur?`${S.cur.v===250?'Capot':S.cur.v}${S.coef>1?' ×'+S.coef:''}`:''}${U(S.trump,'s'+S.trump)}</span>`:'';
   const bub=S.bub[p]?`<span class="bub${S.bub[p]!==prevBub[p]?' nb':''}">${S.bub[p]}</span>`:'';if(S.bub[p]&&S.bub[p]!==prevBub[p])snd('bid');prevBub[p]=S.bub[p];
-  el.innerHTML=`<div class="av">${avatar(p)}${chip}</div><div class="pl"><span class="plate">${dn(p)}</span>${p===2?'<small>partenaire</small>':''}${badge}${atag}</div>${bub}`;
+  el.innerHTML=`<div class="av">${avatar(p)}${chip}</div><div class="pl"><span class="plate">${dn(p)}</span>${p===2?'<small>partenaire</small>':''}${badge}${atag||btag?`<span class="tags">${atag}${btag}</span>`:''}</div>${bub}`;
   if(p)$('f'+p).innerHTML=backs(S.hands[p].length);
 }
 function midHTML(){
@@ -682,6 +699,24 @@ function render(){
     hand.dataset.k=hk;
   }
   if(pendingDeal){const o=pendingDeal;pendingDeal=null;flyDeal(o)}
+  /* belote / rebelote : grande annonce au milieu de la table */
+  const bn=S.belN||0;
+  if(bn>prevBel&&S.bel!=null&&(ph==='play'||ph==='collect')){
+    const b=$('banner');b.innerHTML=`<b>${bn===1?'Belote !':'Rebelote !'}</b><small>${S.bel===0?'Vous':esc(dn(S.bel))}${bn===2?' · +20 points':''}</small>`;
+    b.className='';b.hidden=false;void b.offsetWidth;b.classList.add('go');snd('bel',.15);
+    clearTimeout(bannerT);bannerT=setTimeout(()=>{b.hidden=true},1900);
+  }
+  prevBel=bn;
+  /* annonces gagnantes montrées avec leurs cartes, après le 1er pli */
+  const ak=S.annKept,akK=ak?S.round+':'+S.dealer+':'+ak.t+':'+ak.v:'';
+  if(akK&&akK!==prevAk&&(ph==='play'||ph==='collect')&&ak.show){
+    const b=$('banner');
+    b.innerHTML=`<b>Annonces</b><small>${ak.t===0?'Pour nous':'Pour eux'} · +${ak.v} points</small>`+ak.show.map(x=>`<div class="an"><span>${x.p===0?'Vous':esc(dn(x.p))} · ${x.n}</span><div class="minis">${x.c.map(c=>card(c,'mini')).join('')}</div></div>`).join('');
+    b.className='ann';b.hidden=false;void b.offsetWidth;b.classList.add('go');snd('bel',.1);
+    clearTimeout(bannerT);bannerT=setTimeout(()=>{b.hidden=true;b.className=''},3400);
+    if(!NET||NET.host)busyUntil=Math.max(busyUntil,performance.now()+3000);
+  }
+  prevAk=akK;
 
   let m='';
   if(ph==='lobby')m=NET&&NET.host?'En attente des joueurs…':'En attente du lancement…';
@@ -877,7 +912,7 @@ function view(k){
   v.annSay={};for(const p in (S.annSay||{}))v.annSay[m(+p)]=S.annSay[p];
   v.pts=sw(S.pts);v.tricks=sw(S.tricks);v.scores=sw(S.scores);
   v.hist.forEach(h=>h.g=sw(h.g));
-  if(v.annKept&&k%2)v.annKept.t=1-v.annKept.t;
+  if(v.annKept){if(k%2)v.annKept.t=1-v.annKept.t;(v.annKept.show||[]).forEach(x=>x.p=m(x.p))}
   if(v.res){for(const f of['g','b','a','p'])v.res[f]=sw(v.res[f]);v.res.taker=m(v.res.taker)}
   return v;
 }
