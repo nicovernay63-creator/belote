@@ -97,6 +97,7 @@ button{font:inherit;color:inherit}
 #hand.play .card.ok{filter:none;cursor:pointer;transform:translateY(calc(var(--y) - 14px)) rotate(var(--r));box-shadow:0 0 0 3px var(--sun),-3px 0 8px #0006}
 #hand.play .card.ok:hover{transform:translateY(calc(var(--y) - 22px)) rotate(var(--r))}
 #hand.wait{visibility:hidden;pointer-events:none}
+#hand.nt .card{transition:none}
 #hand.pop .card{animation:up .35s ease-out backwards;animation-delay:calc(var(--i)*40ms)}
 @keyframes up{from{transform:translateY(60%) rotate(0deg);opacity:0}}
 #msg{position:absolute;left:50%;bottom:calc(var(--hh) + 8px);transform:translateX(-50%);z-index:7;background:#0b3d3cd0;border-radius:99px;padding:4px 16px;font-weight:800;font-size:clamp(13px,2.2vh,16px);white-space:nowrap;max-width:calc(100% - 2*clamp(92px,21%,300px));overflow:hidden;text-overflow:ellipsis}
@@ -149,6 +150,10 @@ details li{font-size:14px;opacity:.92}
 .box th:nth-child(2),.box td:nth-child(2){text-align:right}
 .box .btn{margin-top:12px;width:100%}
 #net{z-index:35}
+.av img.ph,#phPrev img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover}
+.phrow{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.phrow .av{--av:64px}
+.phb{display:flex;flex-wrap:wrap;gap:6px}
 .fl{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:14px;margin:8px 0}
 .fl input{font:inherit;font-size:18px;min-height:44px;border-radius:10px;border:2px solid #6b432566;padding:0 12px;background:#fff;color:#2b1a10}
 .fl input#ncode{text-transform:uppercase;letter-spacing:.2em;font-weight:800}
@@ -207,6 +212,10 @@ select:disabled{opacity:.55}
 <div id="panel" hidden><div class="drawer" role="dialog" aria-modal="true" aria-label="Menu">
   <div class="dh"><h2>Belote</h2><button class="btn" id="closeP">Fermer</button></div>
   <button class="btn go full" id="netBtn" style="width:100%;margin-top:14px">Jouer avec des amis</button>
+  <h2>Ma photo</h2>
+  <div class="phrow"><div class="av" id="phPrev"></div><div class="phb"><button class="btn" id="phBtn">Choisir une photo</button><button class="btn" id="phDel" hidden>Retirer</button></div></div>
+  <input type="file" id="phFile" accept="image/*" hidden>
+  <p class="note" id="phNote">Elle remplace votre personnage et vos amis la voient en ligne. Elle reste sur votre téléphone.</p>
   <h2>Réglages</h2>
   <div class="opts">
     <label for="mode">Jeu</label><select id="mode"><option value="classic">Belote classique</option><option value="coinche">Coinche</option></select>
@@ -491,7 +500,9 @@ function tick(){
   if(ph==='cbid'){if(ai(S.bidTurn))later(()=>aiCbid(S.bidTurn),900);return}
   if(ph==='sur'){if(ai(S.bidTurn))later(()=>aiSur(S.bidTurn),900);return}
   if(ph==='redeal')return later(()=>{S.phase='deal'},1600);
-  if(ph==='play'){if(ai(S.turn))later(()=>play(S.turn,aiPlay(S.turn)),800);return}
+  if(ph==='play'){if(ai(S.turn))later(()=>play(S.turn,aiPlay(S.turn)),800);
+    else if(S.hands[S.turn].length===1){const p=S.turn;later(()=>{if(S.phase==='play'&&S.turn===p&&S.hands[p].length===1)play(p,S.hands[p][0])},900)}/* dernière carte jouée toute seule */
+    return}
   if(ph==='collect'){const w=winner(S.trick);setTimeout(()=>sweep(w),800);return later(collect,1250)}
 }
 
@@ -512,7 +523,13 @@ const AV=[
  `<rect width="64" height="64" fill="#f6b8a8"/><circle cx="32" cy="12" r="7.5" fill="#b8452a"/><path d="M19 36Q16 17 32 16Q48 17 45 36Q43 26 32 25Q21 26 19 36Z" fill="#b8452a"/><path d="M10 66Q12 45 32 44Q52 45 54 66Z" fill="#2a8f8f"/><path d="M25 44Q32 50 39 44" stroke="#f4c542" stroke-width="1.6" fill="none"/><ellipse cx="32" cy="30" rx="10.5" ry="12" fill="#fbdcc0"/><path d="M21.5 30Q21 19 32 19Q43 19 42.5 30Q40 23 32 22.5Q24 23 21.5 30Z" fill="#b8452a"/><circle cx="21.5" cy="34" r="1.8" fill="#f4c542"/><circle cx="42.5" cy="34" r="1.8" fill="#f4c542"/><circle cx="26.5" cy="33.5" r="2" fill="#f08a8a" fill-opacity=".5"/><circle cx="37.5" cy="33.5" r="2" fill="#f08a8a" fill-opacity=".5"/>${EYES.replace(/28"/g,'29"').replace('M29 34Q32 36.4 35 34','M29 35Q32 37.6 35 35')}`,
  `<rect width="64" height="64" fill="#b8d38b"/><path d="M9 66Q11 44 32 43Q53 44 55 66Z" fill="#3c7d3c"/><path d="M25 43Q32 52 39 43" stroke="#2c5e2c" stroke-width="3" fill="none"/><ellipse cx="32" cy="30" rx="11" ry="12.5" fill="#c98e62"/><path d="M22 34Q24 43 32 43Q40 43 42 34Q38 38 32 38Q26 38 22 34Z" fill="#3a2a1e" fill-opacity=".35"/>${[[22,20],[27,16],[33,15],[39,17],[43,22],[21,26],[44,27],[30,19],[36,20]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.6" fill="#2a1d14"/>`).join('')}${EYES}`
 ];
-const avatar=p=>{const x=PL&&PL[p];if(x&&x.h)return `<svg viewBox="0 0 64 64" aria-hidden="true"><g clip-path="url(#avc)"><rect width="64" height="64" fill="${HCOL[x.av]}"/><text x="32" y="43" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="32" fill="#fff">${esc((x.n||'?')[0].toUpperCase())}</text></g></svg>`;return `<svg viewBox="0 0 64 64" aria-hidden="true"><g clip-path="url(#avc)">${AV[x?x.av:p]}</g></svg>`};
+/* photo de profil : petite image JPEG gardée sur le téléphone */
+const okPhoto=s=>typeof s==='string'&&s.length<40000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
+const myPhoto=()=>{try{const s=localStorage.getItem('belote-photo');return okPhoto(s)?s:''}catch(e){return ''}};
+function makePhoto(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onerror=ko;r.onload=()=>{const im=new Image();im.onerror=ko;im.onload=()=>{
+  const n=128,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),m=Math.min(im.width,im.height);
+  g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);ok(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)})}
+const avatar=p=>{const x=PL&&PL[p],ph=p===0?myPhoto():x&&okPhoto(x.ph)?x.ph:'';if(ph)return `<img class="ph" src="${ph}" alt="">`;if(x&&x.h)return `<svg viewBox="0 0 64 64" aria-hidden="true"><g clip-path="url(#avc)"><rect width="64" height="64" fill="${HCOL[x.av]}"/><text x="32" y="43" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="32" fill="#fff">${esc((x.n||'?')[0].toUpperCase())}</text></g></svg>`;return `<svg viewBox="0 0 64 64" aria-hidden="true"><g clip-path="url(#avc)">${AV[x?x.av:p]}</g></svg>`};
 
 /* sons (synthétisés) */
 let AC=null,prevMy=false,prevPh='';
@@ -640,9 +657,22 @@ function render(){
   $('mid').innerHTML=midHTML();
   const myTurn=ph==='play'&&S.turn===0&&!showLast,L=myTurn?legal(0):[];
   const hand=$('hand');hand.classList.toggle('play',myTurn);
-  hand.innerHTML=S.hands[0].map(c=>card(c,L.includes(c)?'ok':'',true)).join('');
-  hand.querySelectorAll('.card').forEach(b=>{if(!L.includes(b.dataset.c))b.tabIndex=-1});
-  layHand();
+  /* la main n'est redessinée que si elle change : plus de tremblement quand les autres jouent */
+  const hk=S.hands[0].join()+'|'+L.join()+'|'+(S.opt.four?1:0);
+  if(hk!==hand.dataset.k){
+    const ks=new Set(S.hands[0]);
+    const cur=[...hand.children].map(x=>x.dataset.c);
+    if(cur.length&&cur.every(c=>ks.has(c))&&cur.length===S.hands[0].length&&cur.join()===S.hands[0].join()){
+      /* mêmes cartes : on ne change que les cartes jouables */
+      hand.querySelectorAll('.card').forEach(x=>{const ok=L.includes(x.dataset.c);x.classList.toggle('ok',ok);x.tabIndex=ok?0:-1});
+    }else{
+      hand.classList.add('nt');
+      hand.innerHTML=S.hands[0].map(c=>card(c,L.includes(c)?'ok':'',true)).join('');
+      hand.querySelectorAll('.card').forEach(x=>{if(!L.includes(x.dataset.c))x.tabIndex=-1});
+      layHand();void hand.offsetWidth;hand.classList.remove('nt');
+    }
+    hand.dataset.k=hk;
+  }
   if(pendingDeal){const o=pendingDeal;pendingDeal=null;flyDeal(o)}
 
   let m='';
@@ -748,6 +778,12 @@ if((document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!fsApp){
   $('fsBtn').addEventListener('click',()=>fsOn()?fsExit():fsReq());
   if(matchMedia('(pointer:coarse)').matches)addEventListener('pointerup',function first(e){removeEventListener('pointerup',first,true);if(!fsOn()&&!e.target.closest('#fsBtn'))fsReq()},true);
 }
+function photoUI(){const ph=myPhoto();$('phPrev').innerHTML=ph?`<img src="${ph}" alt="Votre photo">`:avatar(0);$('phDel').hidden=!ph}
+$('phBtn').addEventListener('click',()=>$('phFile').click());
+$('phFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=await makePhoto(f);localStorage.setItem('belote-photo',d);photoUI();render();if(NET)netPhoto()}catch(err){$('phNote').textContent='Cette image ne peut pas être lue.'}});
+$('phDel').addEventListener('click',()=>{localStorage.removeItem('belote-photo');photoUI();render();if(NET)netPhoto()});
+photoUI();
 const ro=new ResizeObserver(layHand);ro.observe($('hand'));
 
 /* jeu en ligne entre amis (pair à pair, PeerJS) */
@@ -787,7 +823,7 @@ function view(k){
   if(v.res){for(const f of['g','b','a','p'])v.res[f]=sw(v.res[f]);v.res.taker=m(v.res.taker)}
   return v;
 }
-function plFor(k){return[0,1,2,3].map(i=>{const s=(i+k)%4,x=NET.seats[s];return{n:x.name,h:x.kind!=='ai',av:s}})}
+function plFor(k){return[0,1,2,3].map(i=>{const s=(i+k)%4,x=NET.seats[s];return{n:x.name,h:x.kind!=='ai',av:s,ph:x.kind==='ai'?'':s===0?myPhoto():(x.ph||'')}})}
 
 /* hôte */
 function hostSync(){NAMES=NET.seats.map(x=>x.name);PL=plFor(0)}
@@ -823,11 +859,12 @@ function hostConn(c){
         if(k<0)k=[2,1,3].find(s=>NET.seats[s].kind==='ai'&&!NET.seats[s].tok);
         if(k==null||k<0){try{c.send({t:'full'})}catch(e){}setTimeout(()=>c.close(),300);return}
       }
-      Object.assign(NET.seats[k],{kind:'remote',name:nm,conn:c,tok:d.tok});
+      Object.assign(NET.seats[k],{kind:'remote',name:nm,conn:c,tok:d.tok,ph:okPhoto(d.ph)?d.ph:''});
       hostSync();netNote(`${nm} a rejoint la table`);
       if(NET.started)tick();else{render();hostPush(null)}
       return;
     }
+    if(d.t==='photo'&&k>0){NET.seats[k].ph=okPhoto(d.ph)?d.ph:'';hostSync();render();hostPush(null);return}
     if(d.t==='act'&&k>0)hostAct(k,d);
   });
   c.on('close',()=>{
@@ -874,6 +911,11 @@ function moveSeat(k){
   hostSync();render();hostPush(null);netUI();
 }
 
+function netPhoto(){
+  if(!NET)return;
+  if(NET.host){hostSync();hostPush(null)}
+  else if(NET.conn&&NET.conn.open)NET.conn.send({t:'photo',ph:myPhoto()});
+}
 /* invité */
 function cliAct(a){
   if(!NET||NET.wait||!NET.conn||!NET.conn.open)return;
@@ -907,7 +949,7 @@ async function join(cd){
   const to=setTimeout(()=>{if(!ok)fail('La table '+cd+' ne répond pas. Vérifiez le code, et que la personne qui l\'a créée a toujours le jeu ouvert à l\'écran.')},15000);
   p.on('open',()=>{
     const c=p.connect(PFX+cd,{reliable:true});NET.conn=c;
-    c.on('open',()=>{ok=true;clearTimeout(to);c.send({t:'hello',name:nm,tok})});
+    c.on('open',()=>{ok=true;clearTimeout(to);c.send({t:'hello',name:nm,tok,ph:myPhoto()})});
     c.on('data',d=>{if(!d)return;if(d.t==='full'){ok=true;clearTimeout(to);fail('La table est complète (4 joueurs).');return}if(d.t==='st')cliState(d)});
     c.on('close',()=>{if(NET&&NET.conn===c){NET.conn=null;fail('La connexion avec la table '+cd+' est coupée.')}});
   });
