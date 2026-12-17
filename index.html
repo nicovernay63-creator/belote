@@ -59,7 +59,7 @@ button{font:inherit;color:inherit}
 .btn:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* sièges */
 .seat{position:absolute;z-index:5;display:flex;flex-direction:column;align-items:center}
-.seat.p2{top:var(--top);left:50%;transform:translateX(-50%);flex-direction:row;gap:0}
+.seat.p2{top:var(--top);left:50%;transform:translateX(-50%);flex-direction:row;gap:0;z-index:7}
 .seat.p1{right:12px;top:34%}
 .seat.p3{left:12px;top:34%}
 .seat.p0{left:12px;bottom:calc(var(--hh) + 8px);flex-direction:row}
@@ -67,6 +67,11 @@ button{font:inherit;color:inherit}
 .av svg{width:100%;height:100%;display:block;border-radius:50%}
 .on .av{border-color:var(--sun);box-shadow:0 0 0 5px #f4c54277,0 4px 10px #0007}
 .chip{position:absolute;right:-6px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#fff;color:#2b1a10;border:2px solid #6fd1cc;display:grid;place-items:center;font:900 12px/1 "Nunito Sans",sans-serif}
+.chip.one{right:auto;left:-8px;bottom:auto;top:-6px;width:26px;height:26px;background:var(--sun);border-color:#fff;color:#2b1a10;font-size:15px;box-shadow:0 2px 5px #0007}
+.atag{display:inline-block;margin-top:3px;background:#fffefb;color:#1d6e6c;border-radius:8px;padding:1px 8px;font:900 12px/1.4 "Nunito Sans",sans-serif;white-space:nowrap;box-shadow:0 2px 4px #0005}
+.atag.ok{background:var(--sun);color:#2b1a10}
+.atag.no{text-decoration:line-through;opacity:.7}
+.p0 .atag{margin:0 0 0 6px}.p2 .atag{margin:3px 0 0 8px}
 .pl{display:flex;flex-direction:column;align-items:center;margin-top:-8px;position:relative;z-index:1}
 .p2 .pl,.p0 .pl{margin:0 0 0 -12px;align-items:flex-start}
 .p0 .pl{flex-direction:row;align-items:center}.p0 .badge{border-radius:0 9px 9px 0;margin:0 0 0 -2px;padding:3px 8px}
@@ -270,7 +275,7 @@ const sy=s=>`<span class="s${s}">${SY[s]}</span>`;
 const bidTxt=c=>`${c.v===250?'Capot':c.v} ${SY[c.s]}`;
 let S,timer=null,confirmNew=false,selV=80,pendingDeal=null,busyUntil=0,animDone=null,showLast=0;
 
-function reset(){return{hands:[[],[],[],[]],deck:[],turned:null,bidTurn:0,bidN:0,cur:null,coef:1,trump:null,taker:null,trick:[],leader:0,first:0,turn:0,pts:[0,0],tricks:[0,0],played:[],voids:[[],[],[],[]],bel:null,belN:0,ann:[[],[],[],[]],annKept:null,last:[],lastW:null,bub:{},res:null}}
+function reset(){return{hands:[[],[],[],[]],deck:[],turned:null,bidTurn:0,bidN:0,cur:null,coef:1,trump:null,taker:null,trick:[],leader:0,first:0,turn:0,pts:[0,0],tricks:[0,0],played:[],voids:[[],[],[],[]],bel:null,belN:0,ann:[[],[],[],[]],annKept:null,annSay:{},last:[],lastW:null,bub:{},res:null}}
 function fresh(o){o=Object.assign({},DEF,o);return Object.assign({phase:'deal',opt:o,rule:{mode:o.mode,ann:o.ann},scores:[0,0],dealer:3,hist:[],round:0},reset())}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
@@ -361,7 +366,7 @@ function play(p,c){
   else{const L=su(S.trick[0].c),T=S.trump;if(su(c)!==L){addVoid(p,L);if(su(c)!==T&&(L===T||winner(S.trick)%2!==p%2))addVoid(p,T)}}
   S.trick.push({p,c});S.played.push(c);
   const say=[];
-  if(S.played.length<=4&&S.ann[p].length)say.push(S.ann[p].map(a=>a.n).join(' + '));
+  if(S.played.length<=4&&S.ann[p].length){const t=S.ann[p].map(a=>a.n).join(' + ');say.push(t);(S.annSay||(S.annSay={}))[p]=t+' · '+S.ann[p].reduce((x,a)=>x+a.v,0)}
   if(S.bel===p&&su(c)===S.trump&&(rk(c)==='K'||rk(c)==='Q')){S.belN++;say.push(S.belN===1?'Belote !':'Rebelote !')}
   if(say.length)S.bub[p]=say.join(' · ');
   if(S.trick.length===4)S.phase='collect';else S.turn=(p+1)%4;
@@ -595,10 +600,12 @@ function seatHTML(p){
   const ph=S.phase,bidding=/bid|sur/.test(ph),act=(ph==='play'&&S.turn===p)||(bidding&&S.bidTurn===p);
   const el=$('p'+p);
   el.classList.toggle('on',act);
-  const chip=S.dealer===p?'<span class="chip" title="Donneur">D</span>':'';
+  const chip=(S.dealer===p?'<span class="chip" title="Donneur">D</span>':'')+(ph!=='deal'&&ph!=='lobby'&&(S.dealer+1)%4===p?'<span class="chip one" title="Premier à parler et à jouer">1</span>':'');
+  const as=S.annSay&&S.annSay[p]&&(ph==='play'||ph==='collect')?S.annSay[p]:'';
+  const atag=as?`<span class="atag${S.annKept?(S.annKept.t===p%2?' ok':' no'):''}" title="${S.annKept?(S.annKept.t===p%2?'Annonce comptée':'Annonce battue'):'Annonce'}">${S.annKept&&S.annKept.t===p%2?'✓ ':''}${as}</span>`:'';
   const badge=S.taker===p&&S.trump&&ph!=='deal'?`<span class="badge">${S.rule.mode==='coinche'&&S.cur?`${S.cur.v===250?'Capot':S.cur.v}${S.coef>1?' ×'+S.coef:''}`:''}${U(S.trump,'s'+S.trump)}</span>`:'';
   const bub=S.bub[p]?`<span class="bub${S.bub[p]!==prevBub[p]?' nb':''}">${S.bub[p]}</span>`:'';if(S.bub[p]&&S.bub[p]!==prevBub[p])snd('bid');prevBub[p]=S.bub[p];
-  el.innerHTML=`<div class="av">${avatar(p)}${chip}</div><div class="pl"><span class="plate">${dn(p)}</span>${p===2?'<small>partenaire</small>':''}${badge}</div>${bub}`;
+  el.innerHTML=`<div class="av">${avatar(p)}${chip}</div><div class="pl"><span class="plate">${dn(p)}</span>${p===2?'<small>partenaire</small>':''}${badge}${atag}</div>${bub}`;
   if(p)$('f'+p).innerHTML=backs(S.hands[p].length);
 }
 function midHTML(){
@@ -786,22 +793,71 @@ $('phDel').addEventListener('click',()=>{localStorage.removeItem('belote-photo')
 photoUI();
 const ro=new ResizeObserver(layHand);ro.observe($('hand'));
 
-/* jeu en ligne entre amis (pair à pair, PeerJS) */
-const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',PFX='belote-tbl-';
+/* jeu en ligne entre amis */
+const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const SEATN=['Sud','Est','Nord','Ouest'],AIN=['','Gaston','Lucie','Momo'];
 const HCOL=['#e07a3f','#5b7fd1','#c2549b','#3f9e6e'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const myName=()=>localStorage.getItem('belote-name')||'';
-let peerLib=null;
-function loadPeer(){
-  if(window.Peer)return Promise.resolve();
-  if(peerLib)return peerLib;
-  return peerLib=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=()=>window.Peer?ok():ko();s.onerror=()=>{peerLib=null;ko()};document.head.append(s)});
+/* transport : relais MQTT sur WebSocket (marche sur tous les réseaux, wifi comme 4G/5G),
+   messages chiffrés (AES-GCM) avec une clé tirée du code de la table */
+const BROKERS=(new URLSearchParams(location.search).get('mq')||'wss://broker.hivemq.com:8884/mqtt,wss://broker.emqx.io:8084/mqtt').split(',');
+const TE=new TextEncoder(),TD=new TextDecoder();
+function mqStr(s){const b=TE.encode(s);return[b.length>>8,b.length&255,...b]}
+function mqPkt(h,body){const len=[];let x=body.length;do{let d=x%128;x=Math.floor(x/128);if(x)d|=128;len.push(d)}while(x);const o=new Uint8Array(1+len.length+body.length);o[0]=h;o.set(len,1);o.set(body,1+len.length);return o}
+function Mq(url,topic,onMsg,onUp){
+  const me={ready:false,closed:false};let ws=null,buf=new Uint8Array(0),ping=null,delay=1500,pid=1;
+  const send=p=>{try{if(ws&&ws.readyState===1)ws.send(p)}catch(e){}};
+  function open(){
+    if(me.closed)return;
+    try{ws=new WebSocket(url,'mqtt')}catch(e){return again()}
+    ws.binaryType='arraybuffer';buf=new Uint8Array(0);
+    ws.onopen=()=>{const id='blt'+Math.random().toString(36).slice(2,12);send(mqPkt(0x10,new Uint8Array([...mqStr('MQTT'),4,2,0,40,...mqStr(id)])))};
+    ws.onmessage=e=>{const n=new Uint8Array(e.data),t=new Uint8Array(buf.length+n.length);t.set(buf);t.set(n,buf.length);buf=t;parse()};
+    ws.onclose=ws.onerror=()=>{if(me.ready||ws){me.ready=false;clearInterval(ping);ws=null;again()}};
+  }
+  function again(){if(me.closed)return;setTimeout(open,delay);delay=Math.min(delay*1.6,10000)}
+  function parse(){
+    for(;;){
+      if(buf.length<2)return;
+      let len=0,mul=1,i=1,d;
+      do{if(i>=buf.length)return;d=buf[i++];len+=(d&127)*mul;mul*=128}while(d&128&&i<6);
+      if(buf.length<i+len)return;
+      const p=buf.subarray(i,i+len),ty=buf[0]>>4,qos=(buf[0]>>1)&3;
+      if(ty===2&&p[1]===0){me.ready=true;delay=1500;send(mqPkt(0x82,new Uint8Array([0,pid++&255||1,...mqStr(topic),0])));clearInterval(ping);ping=setInterval(()=>send(new Uint8Array([0xC0,0])),20000);onUp&&onUp()}
+      else if(ty===3){const tl=(p[0]<<8)|p[1],tp=TD.decode(p.subarray(2,2+tl));let o=2+tl;if(qos)o+=2;onMsg(tp,p.slice(o))}
+      buf=buf.slice(i+len);
+    }
+  }
+  me.pub=(tp,data)=>{if(!me.ready)return;send(mqPkt(0x30,new Uint8Array([...mqStr(tp),...data])))};
+  me.kick=()=>{if(!ws&&!me.closed){delay=500;open()}};
+  me.close=()=>{me.closed=true;clearInterval(ping);if(ws)try{ws.send(new Uint8Array([0xE0,0]));ws.close()}catch(e){}};
+  open();return me;
 }
-function peerOpts(){
-  const q=new URLSearchParams(location.search).get('ps');
-  if(!q)return{debug:0};
-  const[h,p]=q.split(':');return{host:h,port:+p||9000,path:'/',secure:false,debug:0};
+async function tableKeys(cd){
+  const raw=await crypto.subtle.importKey('raw',TE.encode(cd),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:TE.encode('belote-table-v1'),iterations:60000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',TE.encode('belote-topic-v1:'+cd)));
+  return{key,base:'belote-tbl/'+[...h.slice(0,12)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+}
+/* bus : se connecte à tous les relais, envoie partout, ignore les doublons */
+async function makeBus(cd,sub,onObj){
+  if(!window.crypto||!crypto.subtle)throw new Error('crypto');
+  const{key,base}=await tableKeys(cd),seen=new Set(),me={base,seq:0,id:Math.random().toString(36).slice(2,8)};
+  const got=async(tp,data)=>{
+    try{const o=JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))));
+      if(!o||typeof o!=='object'||seen.has(o._i))return;seen.add(o._i);if(seen.size>800)seen.clear();onObj(o)}catch(e){}
+  };
+  let up;const ready=new Promise(r=>up=r);
+  me.links=BROKERS.map(u=>Mq(u,base+sub,got,up));
+  me.send=async(sub2,o)=>{o._i=me.id+'.'+(++me.seq);const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,TE.encode(JSON.stringify(o))));
+    const d=new Uint8Array(12+ct.length);d.set(iv);d.set(ct,12);me.links.forEach(l=>l.pub(base+sub2,d))};
+  me.kick=()=>me.links.forEach(l=>l.kick());
+  me.close=()=>me.links.forEach(l=>l.close());
+  const ok=await Promise.race([ready.then(()=>true),new Promise(r=>setTimeout(()=>r(false),10000))]);
+  if(!ok){me.close();throw new Error('offline')}
+  return me;
 }
 function code(){let c='';for(let i=0;i<5;i++)c+=ALPH[Math.floor(Math.random()*ALPH.length)];return c}
 function link(c){return location.origin+location.pathname+location.search+'#t='+c}
@@ -817,6 +873,7 @@ function view(k){
   if(v.cur)v.cur.p=m(v.cur.p);
   v.trick.forEach(x=>x.p=m(x.p));v.last.forEach(x=>x.p=m(x.p));
   v.bub={};for(const p in S.bub)v.bub[m(+p)]=S.bub[p];
+  v.annSay={};for(const p in (S.annSay||{}))v.annSay[m(+p)]=S.annSay[p];
   v.pts=sw(S.pts);v.tricks=sw(S.tricks);v.scores=sw(S.scores);
   v.hist.forEach(h=>h.g=sw(h.g));
   if(v.annKept&&k%2)v.annKept.t=1-v.annKept.t;
@@ -827,17 +884,20 @@ function plFor(k){return[0,1,2,3].map(i=>{const s=(i+k)%4,x=NET.seats[s];return{
 
 /* hôte */
 function hostSync(){NAMES=NET.seats.map(x=>x.name);PL=plFor(0)}
+const toSeat=(x,o)=>{if(NET&&NET.bus&&x.tok)NET.bus.send('/c/'+x.tok,o)};
 function hostPush(pd){
   if(!NET||!NET.host)return;
   NET.seats.forEach((x,k)=>{
-    if(x.kind!=='remote'||!x.conn||!x.conn.open)return;
-    try{x.conn.send({t:'st',v:view(k),pl:plFor(k),pd:pd?pd.map(p=>(p-k+4)%4):null,lob:{code:NET.code,started:NET.started,you:k,host:NET.seats[0].name}})}catch(e){}
+    if(x.kind!=='remote')return;
+    const pl=plFor(k),sig=pl.map(p=>p.ph.length+p.ph.slice(-24)).join('|');
+    if(x.phSig===sig)pl.forEach(p=>{p.ph='='});else x.phSig=sig;
+    toSeat(x,{t:'st',v:view(k),pl,pd:pd?pd.map(p=>(p-k+4)%4):null,lob:{code:NET.code,started:NET.started,you:k,host:NET.seats[0].name}});
   });
-  if(!$('net').hidden)netUI();
+  if(!$('net').hidden&&NET.ui==='host')netUI();
 }
 function hostAct(k,a){
   const ph=S.phase,T=S.turned&&su(S.turned);
-  if(a.a==='play'){if(ph==='play'&&S.turn===k&&legal(k).includes(a.c)){play(k,a.c);tick()}return}
+  if(a.a==='play'){if(ph==='play'&&S.turn===k&&legal(k).includes(a.c)){play(k,a.c);tick()}else hostPush(null);return}
   if(a.a==='bid'){if((ph==='bid1'||ph==='bid2')&&S.bidTurn===k){const s=a.s||null;if(s&&!(ph==='bid1'?s===T:SU.includes(s)&&s!==T))return;bid(k,s);tick()}return}
   if(a.a==='cbid'){
     if(ph!=='cbid'||S.bidTurn!==k)return;
@@ -848,55 +908,49 @@ function hostAct(k,a){
   if(a.a==='sur'){if(ph==='sur'&&S.bidTurn===k){sur(!!a.y);tick()}return}
   if(a.a==='next'){if(ph==='end'||ph==='over'){nextRound();tick()}}
 }
-function hostConn(c){
-  c.on('data',d=>{
-    if(!d||typeof d!=='object')return;
-    let k=NET.seats.findIndex(x=>x.conn===c);
-    if(d.t==='hello'){
-      const nm=String(d.name||'Ami').slice(0,14).trim()||'Ami';
-      if(k<0){
-        k=NET.seats.findIndex(x=>x.tok&&x.tok===d.tok&&x.kind==='ai');
-        if(k<0)k=[2,1,3].find(s=>NET.seats[s].kind==='ai'&&!NET.seats[s].tok);
-        if(k==null||k<0){try{c.send({t:'full'})}catch(e){}setTimeout(()=>c.close(),300);return}
-      }
-      Object.assign(NET.seats[k],{kind:'remote',name:nm,conn:c,tok:d.tok,ph:okPhoto(d.ph)?d.ph:''});
-      hostSync();netNote(`${nm} a rejoint la table`);
-      if(NET.started)tick();else{render();hostPush(null)}
-      return;
+function dropSeat(k,why){
+  const x=NET.seats[k],nm=x.name;
+  Object.assign(x,{kind:'ai',name:NET.started?nm:AIN[k],phSig:null});
+  hostSync();netNote(why==='bye'?`${nm} a quitté la table : l'ordinateur joue à sa place`:`${nm} ne répond plus : l'ordinateur joue à sa place`);
+  if(NET.started)tick();else{render();hostPush(null)}
+}
+function hostMsg(d){
+  if(!NET||!NET.host||typeof d.tok!=='string'||d.tok.length>24)return;
+  let k=NET.seats.findIndex(x=>x.kind==='remote'&&x.tok===d.tok);
+  if(k>0)NET.seats[k].last=Date.now();
+  if(d.t==='hello'){
+    const nm=String(d.name||'Ami').slice(0,14).trim()||'Ami',isNew=k<0;
+    if(k<0){
+      k=NET.seats.findIndex((x,i)=>i>0&&x.kind==='ai'&&x.tok===d.tok);
+      if(k<0)k=[2,1,3].find(s=>NET.seats[s].kind==='ai'&&!NET.seats[s].tok);
+      if(k==null||k<0)k=[2,1,3].find(s=>NET.seats[s].kind==='ai'&&!NET.started);
+      if(k==null||k<0){NET.bus.send('/c/'+d.tok,{t:'full'});return}
     }
-    if(d.t==='photo'&&k>0){NET.seats[k].ph=okPhoto(d.ph)?d.ph:'';hostSync();render();hostPush(null);return}
-    if(d.t==='act'&&k>0)hostAct(k,d);
-  });
-  c.on('close',()=>{
-    const k=NET&&NET.seats.findIndex(x=>x.conn===c);
-    if(k==null||k<1)return;
-    const x=NET.seats[k],nm=x.name;
-    Object.assign(x,{kind:'ai',conn:null,name:NET.started?nm:AIN[k]});
-    if(!NET.started)x.tok=null;
-    hostSync();netNote(`${nm} est parti : l'ordinateur joue à sa place`);
+    Object.assign(NET.seats[k],{kind:'remote',name:nm,tok:d.tok,ph:okPhoto(d.ph)?d.ph:'',last:Date.now(),phSig:null});
+    hostSync();if(isNew)netNote(`${nm} a rejoint la table`);
     if(NET.started)tick();else{render();hostPush(null)}
-  });
+    return;
+  }
+  if(k<0){if(d.t==='ping'||d.t==='act')NET.bus.send('/c/'+d.tok,{t:'who'});return}
+  if(d.t==='bye'){dropSeat(k,'bye');return}
+  if(d.t==='photo'){NET.seats[k].ph=okPhoto(d.ph)?d.ph:'';hostSync();render();hostPush(null);return}
+  if(d.t==='act')hostAct(k,d);
 }
 async function host(){
   const nm=netName();if(!nm)return;
   netUI('wait','Création de la table…');
-  try{await loadPeer()}catch(e){return netUI('err',OFFLINE)}
+  const cd=code();let bus;
+  try{bus=await makeBus(cd,'/h',hostMsg)}catch(e){return netUI('err',OFFLINE)}
+  if(NET&&NET.bus)NET.bus.close();
   clearTimeout(timer);
   const opt=Object.assign({},S.opt);
-  const tryOpen=(n)=>{
-    const cd=code(),p=new Peer(PFX+cd,peerOpts());
-    p.on('open',()=>{
-      NET={host:true,peer:p,code:cd,started:false,seats:[{kind:'me',name:nm},{kind:'ai',name:AIN[1]},{kind:'ai',name:AIN[2]},{kind:'ai',name:AIN[3]}]};
-      hostSync();S=fresh(opt);S.phase='lobby';render();netUI();
-    });
-    p.on('connection',c=>{if(NET&&NET.peer===p)hostConn(c)});
-    p.on('error',e=>{
-      if(e.type==='unavailable-id'&&n<4){p.destroy();return tryOpen(n+1)}
-      if(!NET||NET.peer!==p){p.destroy();netUI('err',OFFLINE)}
-    });
-    p.on('disconnected',()=>{if(NET&&NET.peer===p&&!p.destroyed)setTimeout(()=>{try{p.reconnect()}catch(e){}},1500)});
-  };
-  tryOpen(0);
+  NET={host:true,bus,code:cd,started:false,seats:[{kind:'me',name:nm},{kind:'ai',name:AIN[1]},{kind:'ai',name:AIN[2]},{kind:'ai',name:AIN[3]}]};
+  NET.hb=setInterval(()=>{
+    if(!NET||!NET.host)return;
+    NET.seats.forEach((x,k)=>{if(x.kind==='remote'&&Date.now()-(x.last||0)>30000)dropSeat(k)});
+    hostPush(null);
+  },4000);
+  hostSync();S=fresh(opt);S.phase='lobby';render();netUI();
 }
 function hostStart(){
   if(!NET||!NET.host)return;
@@ -907,24 +961,26 @@ function moveSeat(k){
   /* fait tourner un joueur sur les places Est / Nord / Ouest */
   const order=[2,1,3],j=order[(order.indexOf(k)+1)%3],a=NET.seats[k],b=NET.seats[j];
   NET.seats[k]=b;NET.seats[j]=a;
-  for(const[s,x]of[[k,NET.seats[k]],[j,NET.seats[j]]])if(x.kind==='ai')x.name=AIN[s];
+  for(const[s,x]of[[k,NET.seats[k]],[j,NET.seats[j]]]){if(x.kind==='ai')x.name=AIN[s];x.phSig=null}
   hostSync();render();hostPush(null);netUI();
 }
 
 function netPhoto(){
   if(!NET)return;
   if(NET.host){hostSync();hostPush(null)}
-  else if(NET.conn&&NET.conn.open)NET.conn.send({t:'photo',ph:myPhoto()});
+  else NET.bus.send('/h',{t:'photo',tok:NET.tok,ph:myPhoto()});
 }
 /* invité */
+const hello=()=>{if(NET&&!NET.host)NET.bus.send('/h',{t:'hello',name:NET.name,tok:NET.tok,ph:myPhoto()})};
 function cliAct(a){
-  if(!NET||NET.wait||!NET.conn||!NET.conn.open)return;
-  NET.wait=true;NET.conn.send(Object.assign({t:'act'},a));
-  setTimeout(()=>{if(NET)NET.wait=false},4000);
+  if(!NET||NET.wait)return;
+  NET.wait=true;NET.bus.send('/h',Object.assign({t:'act',tok:NET.tok},a));
+  setTimeout(()=>{if(NET)NET.wait=false},3000);
 }
 function cliState(d){
-  const prev=S,was=prev&&prev.phase;
+  const prev=S,was=prev&&prev.phase,oldPL=PL;
   d.v.opt.mute=prev?prev.opt.mute:false;d.v.opt.four=prev?!!prev.opt.four:false;
+  d.pl.forEach((p,i)=>{if(p.ph==='=')p.ph=oldPL&&oldPL[i]?oldPL[i].ph:''});
   S=d.v;PL=d.pl;NAMES=PL.map(x=>x.n);NET.lob=d.lob;NET.wait=false;
   sortHand();
   if(d.pd)pendingDeal=d.pd;
@@ -933,38 +989,60 @@ function cliState(d){
   if(!NET.lob.started){if($('net').hidden||NET.ui!=='lobby')netUI()}
   else if(NET.ui==='lobby'&&!NET.peek)$('net').hidden=true;
 }
+function cliMsg(d){
+  if(!NET||NET.host)return;
+  NET.lastHost=Date.now();
+  if(NET.lost){NET.lost=false;netNote('Connexion rétablie')}
+  if(d.t==='st'){NET.got=true;cliState(d)}
+  else if(d.t==='who')hello();
+  else if(d.t==='full'){NET.got=true;netEnd('La table est complète (4 joueurs).')}
+  else if(d.t==='bye')netEnd('La table a été fermée.');
+}
+function netEnd(msg){if(NET&&NET.bus)NET.bus.close();if(NET){clearInterval(NET.hb);NET.dead=true}netUI('err',msg)}
 async function join(cd){
   const nm=netName();if(!nm)return;
   cd=(cd||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(cd.length!==5)return netUI('join','Le code fait 5 caractères.');
   netUI('wait','Connexion à la table '+cd+'…');
-  try{await loadPeer()}catch(e){return netUI('err',OFFLINE)}
+  let tok=sessionStorage.getItem('belote-tok');if(!tok){tok=Math.random().toString(36).slice(2,14);sessionStorage.setItem('belote-tok',tok)}
+  if(NET&&NET.bus){NET.bus.close();clearInterval(NET.hb)}
+  NET=null;
+  let bus;
+  try{bus=await makeBus(cd,'/c/'+tok,cliMsg)}catch(e){return netUI('err',OFFLINE,cd)}
   clearTimeout(timer);
-  let tok=sessionStorage.getItem('belote-tok');if(!tok){tok=Math.random().toString(36).slice(2);sessionStorage.setItem('belote-tok',tok)}
-  if(NET&&NET.peer)try{NET.peer.destroy()}catch(e){}
-  const p=new Peer(peerOpts());
-  NET={host:false,peer:p,code:cd,wait:false,lob:null};
-  let ok=false;
-  const fail=msg=>{if(NET&&NET.peer===p){netUI('err',msg,cd)}};
-  const to=setTimeout(()=>{if(!ok)fail('La table '+cd+' ne répond pas. Vérifiez le code, et que la personne qui l\'a créée a toujours le jeu ouvert à l\'écran.')},15000);
-  p.on('open',()=>{
-    const c=p.connect(PFX+cd,{reliable:true});NET.conn=c;
-    c.on('open',()=>{ok=true;clearTimeout(to);c.send({t:'hello',name:nm,tok,ph:myPhoto()})});
-    c.on('data',d=>{if(!d)return;if(d.t==='full'){ok=true;clearTimeout(to);fail('La table est complète (4 joueurs).');return}if(d.t==='st')cliState(d)});
-    c.on('close',()=>{if(NET&&NET.conn===c){NET.conn=null;fail('La connexion avec la table '+cd+' est coupée.')}});
-  });
-  p.on('error',e=>{if(!ok){clearTimeout(to);fail(e.type==='peer-unavailable'?'Aucune table ouverte avec le code '+cd+'.':OFFLINE)}});
+  NET={host:false,bus,code:cd,tok,name:nm,wait:false,lob:null,lastHost:Date.now(),got:false};
+  const me=NET,t0=Date.now();
+  hello();
+  me.hb=setInterval(()=>{
+    if(NET!==me||me.dead)return clearInterval(me.hb);
+    if(!me.got){
+      if(Date.now()-t0>25000){clearInterval(me.hb);me.bus.close();NET=null;return netUI('err','La table '+cd+' ne répond pas. Vérifiez le code, et que la personne qui l\'a créée a le jeu ouvert à l\'écran (sans le mettre en veille).',cd)}
+      return hello();
+    }
+    me.bus.send('/h',{t:'ping',tok});
+    if(Date.now()-me.lastHost>15000){if(!me.lost){me.lost=true;netNote('Connexion avec la table perdue… nouvelle tentative')}me.bus.kick();hello()}
+  },3000);
 }
 function leave(){
-  if(NET&&NET.peer)try{NET.peer.destroy()}catch(e){}
+  if(NET&&NET.bus){
+    const n=NET;
+    if(n.host)n.seats.forEach(x=>{if(x.kind==='remote')toSeat(x,{t:'bye'})});
+    else n.bus.send('/h',{t:'bye',tok:n.tok});
+    clearInterval(n.hb);setTimeout(()=>n.bus.close(),400);
+  }
   NET=null;PL=null;NAMES=['Vous','Gaston','Lucie','Momo'];
   clearTimeout(timer);$('net').hidden=true;
   if(location.hash)history.replaceState(null,'',location.pathname+location.search);
   start({});
 }
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden||!NET||!NET.bus)return;
+  NET.bus.kick();
+  if(NET.host)setTimeout(()=>hostPush(null),800);else setTimeout(hello,800);
+});
 
 /* fenêtre « Jouer avec des amis » */
-const OFFLINE='Impossible de joindre le service de mise en relation. Vérifiez la connexion internet. Le jeu entre amis ne marche que dans la version installée sur téléphone (en ligne sur GitHub Pages), pas dans l\'aperçu Claude.';
+const OFFLINE='Impossible de joindre le serveur de jeu en ligne. Vérifiez la connexion internet. Le jeu entre amis ne marche que dans la version en ligne (GitHub Pages), pas dans l\'aperçu Claude.';
 function netName(){
   const i=$('nname'),v=(i?i.value:myName()).trim().slice(0,14);
   if(!v){if(i){i.focus();i.setAttribute('aria-invalid','true')}return ''}

@@ -6,7 +6,7 @@ Ce dossier contient le jeu en version installable : une icône sur l'écran d'ac
 
 1. Créez un compte gratuit sur github.com, si vous n'en avez pas.
 2. Cliquez sur **New repository** (le bouton « + » en haut à droite). Nommez-le `belote`, choisissez **Public**, puis cliquez sur **Create repository**.
-3. Sur la page du dépôt, cliquez sur le lien **uploading an existing file**. Faites glisser tout le contenu de ce dossier : les fichiers (`index.html`, `manifest.webmanifest`, `sw.js`, `peerjs.min.js`, les images `.png`, les licences) **et le dossier `cards`** avec les cartes. Avec Chrome ou Edge, le dossier se glisse tel quel. Cliquez ensuite sur **Commit changes**.
+3. Sur la page du dépôt, cliquez sur le lien **uploading an existing file**. Faites glisser tout le contenu de ce dossier : les fichiers (`index.html`, `manifest.webmanifest`, `sw.js`, les images `.png`) **et le dossier `cards`** avec les cartes. Avec Chrome ou Edge, le dossier se glisse tel quel. Cliquez ensuite sur **Commit changes**.
 4. Allez dans **Settings** puis **Pages**. Sous « Branch », choisissez `main`, laissez le dossier `/ (root)`, puis cliquez sur **Save**.
 5. Après une minute ou deux, l'adresse du jeu s'affiche en haut de cette page. Elle ressemble à `https://votre-identifiant.github.io/belote/`.
 
@@ -29,7 +29,7 @@ Vos amis n'ont besoin ni de compte ni d'appli : il leur suffit d'ouvrir le lien.
 À savoir :
 - C'est le téléphone de celui qui crée la table qui fait tourner la partie : il doit garder le jeu ouvert à l'écran, sans le mettre en veille.
 - Si un ami perd la connexion, l'ordinateur joue à sa place. Il peut revenir avec le même lien.
-- Il faut une connexion internet. La mise en relation passe par le service gratuit PeerJS ; les cartes vont ensuite directement d'un téléphone à l'autre.
+- Il faut une connexion internet (wifi ou 4G/5G). Les messages passent par des serveurs relais publics gratuits ; ils sont chiffrés avec le code de la table.
 
 ## Mettre à jour le jeu
 
